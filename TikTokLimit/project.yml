@@ -1,0 +1,82 @@
+# Projekt generowany przez XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# Na GitHubie robi to automatycznie workflow, na Macu wystarczy: xcodegen generate
+name: TikTokLimit
+
+options:
+  deploymentTarget:
+    iOS: "26.0"          # Liquid Glass wymaga iOS 26+
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    # >>> ZMIEŃ na własny, unikalny identyfikator (litery, cyfry, kropki, myślniki),
+    # >>> np. com.jankowalski.tiktoklimit. Rozszerzenia dostaną końcówki .monitor itd.
+    APP_BUNDLE_ID: pl.example.tiktoklimit
+    # >>> Team ID z developer.apple.com (10 znaków). Potrzebne tylko do podpisywania na Macu.
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    CODE_SIGN_STYLE: Automatic
+    GENERATE_INFOPLIST_FILE: NO
+
+targets:
+  TikTokLimit:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+    dependencies:
+      - target: LimitMonitor
+      - target: LimitShieldConfig
+      - target: LimitShieldAction
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        INFOPLIST_FILE: Config/App-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+  # Rozszerzenie 1: liczy czas i zasłania aplikację po przekroczeniu limitu
+  LimitMonitor:
+    type: app-extension
+    platform: iOS
+    sources:
+      - Monitor
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).monitor
+        INFOPLIST_FILE: Config/Monitor-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Monitor.entitlements
+        SKIP_INSTALL: YES
+
+  # Rozszerzenie 2: wygląd ekranu blokady („tarczy”)
+  LimitShieldConfig:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShieldConfig
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).shieldconfig
+        INFOPLIST_FILE: Config/ShieldConfig-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/ShieldConfig.entitlements
+        SKIP_INSTALL: YES
+
+  # Rozszerzenie 3: przyciski na tarczy („Jeszcze minuta”, „Zamknij”)
+  LimitShieldAction:
+    type: app-extension
+    platform: iOS
+    sources:
+      - ShieldAction
+      - Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).shieldaction
+        INFOPLIST_FILE: Config/ShieldAction-Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/ShieldAction.entitlements
+        SKIP_INSTALL: YES
